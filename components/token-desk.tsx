@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ExternalLink, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AskButton } from "@/components/ask/ask-button";
@@ -9,6 +9,13 @@ import { FeedChart } from "@/components/feed-chart";
 import { PoolPrice } from "@/components/pool-price";
 import { TokenLogo } from "@/components/token-logo";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { explorerToken } from "@/lib/chain";
@@ -26,7 +33,7 @@ function dexPremium(t: StockToken) {
 
 const noPool = (t: StockToken) => (t.hasPool === null ? "not read" : "no pool");
 
-/** `roomy` columns step aside beside the panel on a narrow laptop, unless the list is sorted by them. */
+/** `roomy` columns show only while the list is sorted by them; the panel beside the list has their figures. */
 type Spec = { label: string; value: (t: StockToken) => number | null; show: (t: StockToken) => string; roomy?: true };
 const columns = {
   supplyValueUsd: {
@@ -45,7 +52,7 @@ const columns = {
   multiplier: { label: "Shares per token", value: (t) => t.multiplier, show: (t) => t.multiplier.toFixed(4), roomy: true },
 } satisfies Record<string, Spec>;
 type Column = keyof typeof columns;
-const roomy = (key: Column) => ("roomy" in columns[key] ? "lg:hidden xl:table-cell" : "");
+const roomy = (key: Column) => ("roomy" in columns[key] ? "md:hidden" : "");
 const keys = Object.keys(columns) as Column[];
 
 /** The list, opened at the token named in the address. */
@@ -133,33 +140,26 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
           >
             Has onchain price
           </Button>
-          <select
+          <Picker
             id="token-sector"
-            aria-label="Sector"
+            label="Sector"
             value={sector}
-            onChange={(event) => setSector(event.target.value as Sector | "all")}
-            className="h-11 flex-1 border border-input bg-background px-2.5 md:flex-none"
-          >
-            <option value="all">All sectors</option>
-            {SECTORS.filter((name) => counts.get(name)).map((name) => (
-              <option key={name} value={name}>
-                {name} ({counts.get(name)})
-              </option>
-            ))}
-          </select>
-          <select
+            onChange={setSector}
+            options={[
+              { value: "all", label: "All sectors", count: tokens.length },
+              ...SECTORS.filter((name) => counts.get(name)).map((name) => ({ value: name, label: name, count: counts.get(name) })),
+            ]}
+            className="min-w-40 flex-1 md:flex-none"
+          />
+          <Picker
             id="token-sort"
-            aria-label="Sort by"
+            label="Sort by"
+            lead="Sort by"
             value={sort}
-            onChange={(event) => sortBy(event.target.value as Column)}
-            className="h-11 flex-1 border border-input bg-background px-2.5 md:hidden"
-          >
-            {keys.map((key) => (
-              <option key={key} value={key}>
-                {columns[key].label}
-              </option>
-            ))}
-          </select>
+            onChange={sortBy}
+            options={keys.map((key) => ({ value: key, label: columns[key].label }))}
+            className="min-w-40 flex-1 md:flex-none"
+          />
         </div>
 
         {/* The raised column is the one the list is sorted by. */}
@@ -167,17 +167,17 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
           <thead className="sticky top-16 z-10 bg-background">
             <tr className="[&>th]:border-b">
               <th className="pt-5 pl-4">Token</th>
-              <th className="num pt-5">Price</th>
+              <th className="num pt-5 whitespace-nowrap">Price</th>
               {keys.map((key) => (
                 <th
                   key={key}
                   aria-sort={sort === key ? (up ? "ascending" : "descending") : undefined}
-                  className={cn("num pt-5 pr-4 pl-3", key === sort ? "hl" : cn("hidden md:table-cell", roomy(key)))}
+                  className={cn("num pt-5 pr-4 pl-3 whitespace-nowrap", key === sort ? "hl" : cn("hidden md:table-cell", roomy(key)))}
                 >
                   <button
                     type="button"
                     onClick={() => sortBy(key)}
-                    className="inline-flex items-end justify-end gap-1 text-right hover:text-foreground"
+                    className="inline-flex items-center justify-end gap-1 text-right whitespace-nowrap hover:text-foreground"
                   >
                     {key === sort && (up ? <ArrowUp className="size-3.5 shrink-0" /> : <ArrowDown className="size-3.5 shrink-0" />)}
                     {columns[key].label}
@@ -201,7 +201,7 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
                         className={cn("transition-colors group-hover:bg-foreground group-hover:text-background", chosen && "bg-foreground text-background")}
                       />
                       <span className="min-w-0">
-                        <span className="block whitespace-nowrap">
+                        <span className="block truncate">
                           {t.symbol}
                           <Exchange token={t} />
                         </span>
@@ -399,6 +399,60 @@ function Detail({ token }: { token: StockToken }) {
         </Fact>
       </dl>
     </section>
+  );
+}
+
+/** A menu in the site's own style, where a native list would open in the system's. */
+function Picker<T extends string>({
+  id,
+  label,
+  lead,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  id: string;
+  label: string;
+  lead?: string;
+  value: T;
+  options: { value: T; label: string; count?: number }[];
+  onChange: (value: T) => void;
+  className?: string;
+}) {
+  const current = options.find((option) => option.value === value);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          id={id}
+          variant="outline"
+          aria-label={`${label}: ${current?.label}`}
+          className={cn("h-11 justify-between gap-3 px-4 font-normal", className)}
+        >
+          <span className="truncate">
+            {lead && <span className="text-muted-foreground">{lead} </span>}
+            {current?.label}
+          </span>
+          <ChevronDown className="text-muted-foreground" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-auto min-w-(--radix-dropdown-menu-trigger-width) rounded-none border p-1 shadow-lg ring-0 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]"
+      >
+        <DropdownMenuRadioGroup value={value} onValueChange={(next) => onChange(next as T)}>
+          {options.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value} className="h-10 gap-6 rounded-none pr-9 pl-3 text-sm">
+              {option.label}
+              {option.count !== undefined && (
+                <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">{option.count}</span>
+              )}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
