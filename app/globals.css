@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-text);
+  --font-mono: var(--font-code);
+  --animate-beam: beam 5s linear infinite;
+  --animate-live: live 2.4s ease-out infinite;
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #000;
+  --foreground: #f1f1f1;
+  --card: #0a0a0a;
+  --card-foreground: #f1f1f1;
+  --popover: #0d0d0d;
+  --popover-foreground: #f1f1f1;
+  --primary: #f5f5f5;
+  --primary-foreground: #000;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #f1f1f1;
+  --muted: #1a1a1a;
+  --muted-foreground: #a0a0a0;
+  --accent: #1f1f1f;
+  --accent-foreground: #f1f1f1;
+  --destructive: #d6d6d6;
+  --border: #2e2e2e;
+  --input: #454545;
+  --ring: #9a9a9a;
+  --chart-1: #f1f1f1;
+  --chart-2: #a0a0a0;
+  --chart-3: #737373;
+  --chart-4: #4a4a4a;
+  --chart-5: #2e2e2e;
+  --radius: 0rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: #3d3d3d transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@property --beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes beam {
+  to {
+    --beam: 360deg;
+  }
+}
+
+@keyframes live {
+  0% {
+    box-shadow: 0 0 0 0 oklch(1 0 0 / 55%);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px oklch(1 0 0 / 0%);
+  }
+}
+
+@layer components {
+  .beam::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* A light that travels round the edge of the question box. */
+  .beam::before {
+    background: conic-gradient(from var(--beam), transparent 0 72%, oklch(1 0 0 / 90%) 88%, transparent 100%);
+    animation: var(--animate-beam);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam::before,
+  .animate-live {
+    animation: none;
+  }
+}
+
+@layer components {
+  .answer {
+    line-height: 1.65;
+
+    > * + * {
+      margin-top: 0.85em;
+    }
+    ul,
+    ol {
+      padding-left: 1.2em;
+      list-style: disc;
+    }
+    ol {
+      list-style: decimal;
+    }
+    strong {
+      font-weight: 600;
+    }
+    a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+    h1,
+    h2,
+    h3 {
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th,
+    td {
+      padding: 0.4rem 1rem 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+  }
+}
+
+/* Line drawings: light, dashes and height move, nothing is redrawn. */
+@keyframes iso-pulse {
+  0%, 55%, 100% { opacity: 0; }
+  20%, 30% { opacity: 1; }
+}
+@keyframes iso-pulse-soft {
+  0%, 60%, 100% { opacity: 0.3; }
+  25% { opacity: 1; }
+}
+@keyframes iso-wire {
+  to { stroke-dashoffset: -16; }
+}
+@keyframes iso-bob {
+  from { transform: translateY(3px); }
+  to { transform: translateY(-5px); }
+}
+.iso-pulse { opacity: 0; animation: iso-pulse 3.6s ease-in-out infinite; }
+.iso-pulse-soft { animation: iso-pulse-soft 3.2s ease-in-out infinite; }
+.iso-wire { animation: iso-wire 1.1s linear infinite; }
+.iso-bob { animation: iso-bob 2.6s ease-in-out infinite alternate; }
+
+/* The halves of the logo slide shut into a ring and open again. */
+@keyframes mark-slide {
+  0%, 15%, 85%, 100% { transform: none; }
+  40%, 60% { transform: translate(var(--shut), var(--shut)); }
+}
+.mark-slide > * { --shut: -4px; animation: mark-slide 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.mark-slide > :last-child { --shut: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="iso-"],
+  .mark-slide > * {
+    animation: none;
+  }
+  .iso-pulse { opacity: 0.6; }
+}
+
+/* Headings are light and set tight. */
+.font-heading {
+  font-weight: 450;
+  letter-spacing: -0.045em;
+}
+
+@layer components {
+  /*
+   * One look for every table: hairlines between rows, small code-style column heads,
+   * and one raised column (.hl) for the figure that matters most.
+   */
+  .ledger {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+  .ledger th,
+  .ledger td {
+    border-top: 1px solid var(--border);
+    padding: 0.875rem 1.25rem 0.875rem 0;
+    font-weight: 400;
+  }
+  .ledger thead th {
+    border-top: 0;
+    padding-bottom: 1rem;
+    vertical-align: bottom;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--muted-foreground);
+  }
+  .ledger tbody th {
+    font-weight: 500;
+  }
+  .ledger .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ledger thead .num {
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+  .ledger .hl {
+    background: var(--secondary);
+    color: var(--foreground);
+    padding-left: 1.25rem;
+  }
+  .ledger thead .hl {
+    border-top: 2px solid var(--foreground);
+    padding-top: 1.25rem;
+  }
+  .ledger tfoot td {
+    height: 1.25rem;
+    padding: 0;
+  }
+  .ledger tfoot td:not(.hl) {
+    border-top-color: transparent;
+  }
+  @media (max-width: 40rem) {
+    .ledger th,
+    .ledger td {
+      padding-right: 0.75rem;
+    }
+    .ledger .hl {
+      padding-left: 0.75rem;
+    }
+  }
+}
+
+/* A place where a figure is missing. */
+.ruled {
+  background: repeating-linear-gradient(-55deg, transparent 0 5px, #1c1c1c 5px 6px);
+}
