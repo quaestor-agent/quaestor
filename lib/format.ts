@@ -16,6 +16,13 @@ export const usdCompact = (n: number | null) => (n === null ? NOT_READ : `$${com
 export const numCompact = (n: number | null) => (n === null ? NOT_READ : compact.format(n));
 export const num = (n: number | null) => (n === null ? NOT_READ : whole.format(n));
 export const bps = (n: number | null) => (n === null ? NOT_READ : `${(n / 100).toFixed(2)}%`);
+/** A signed percentage from a fraction: 0.0042 reads "+0.42%". */
+export function signedPct(n: number | null) {
+  if (n === null) return NOT_READ;
+  const v = (n * 100).toFixed(2);
+  if (Number(v) === 0) return "0.00%";
+  return n > 0 ? `+${v}%` : `−${v.slice(1)}%`;
+}
 export const shortAddress = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
 export function age(minutes: number) {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { bps, num, numCompact, usd, usdCompact } from "@/lib/format";
+import { bps, num, numCompact, signedPct, usd, usdCompact } from "@/lib/format";
 import { get } from "@/lib/get";
 import { useLive } from "@/lib/live";
 import type { TokenDetail } from "@/lib/types";
@@ -11,6 +11,7 @@ const meanings = [
   ["Token price", "The price of one token: the share price times the multiplier."],
   ["Onchain price", "The same token’s price on Robinhood Chain. For tokens with a Chainlink feed it is the price the feed last wrote. For the others it is the last trade in the token’s largest DEX pool."],
   ["DEX pool", "How much money is in that pool. In a pool under $10,000 the price can be several percent off, and a modest trade moves it."],
+  ["DEX premium", "How far the last trade in that pool sits above (+) or below (−) the token price. A few percent is ordinary in a small pool or while the market is closed."],
   ["Spread", "The gap between bid and ask, as a share of the price. Wide means trading at that moment costs more and the price is less certain."],
   ["Shares per token", "The multiplier. At 1.0000 a token stands for exactly one share."],
   ["Shares traded", "How many of the company’s shares changed hands today. It is not trading on Robinhood Chain."],
@@ -40,6 +41,7 @@ export function LiveFigures() {
         usd(nvda?.tokenPrice ?? null),
         usd(feed),
         usdCompact(nvda?.pool?.sizeUsd ?? null),
+        signedPct(nvda?.pool && nvda.tokenPrice ? nvda.pool.price / nvda.tokenPrice - 1 : null),
         bps(nvda?.spreadBps ?? null),
         nvda ? nvda.multiplier.toFixed(4) : "not read",
         numCompact(nvda?.shareVolume ?? null),

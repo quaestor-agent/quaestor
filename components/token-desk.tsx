@@ -13,18 +13,39 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { explorerToken } from "@/lib/chain";
 import { get } from "@/lib/get";
-import { age, bps, day, numCompact, shortAddress, usd, usdCompact } from "@/lib/format";
+import { age, bps, day, numCompact, shortAddress, signedPct, usd, usdCompact } from "@/lib/format";
 import { useLive } from "@/lib/live";
+import { SECTORS, sectorOf, type Sector } from "@/lib/sectors";
 import type { FeedPoint, StockToken, TokenDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** How far the DEX pool price sits above (+) or below (−) one share times the multiplier. */
+function dexPremium(t: StockToken) {
+  return t.pool && t.tokenPrice ? t.pool.price / t.tokenPrice - 1 : null;
+}
+
+const noPool = (t: StockToken) => (t.hasPool === null ? "not read" : "no pool");
+
+/** `roomy` columns step aside beside the panel on a narrow laptop, unless the list is sorted by them. */
+type Spec = { label: string; value: (t: StockToken) => number | null; show: (t: StockToken) => string; roomy?: true };
 const columns = {
-  supplyValueUsd: { label: "Value onchain", show: (t: StockToken) => usdCompact(t.supplyValueUsd) },
-  shareVolume: { label: "Shares traded", show: (t: StockToken) => numCompact(t.shareVolume) },
-  spreadBps: { label: "Spread", show: (t: StockToken) => bps(t.spreadBps) },
-  multiplier: { label: "Shares per token", show: (t: StockToken) => t.multiplier.toFixed(4) },
-} as const;
+  supplyValueUsd: {
+    label: "Value onchain",
+    value: (t) => t.supplyValueUsd,
+    show: (t) => usdCompact(t.supplyValueUsd),
+    roomy: true,
+  },
+  shareVolume: { label: "Shares traded", value: (t) => t.shareVolume, show: (t) => numCompact(t.shareVolume) },
+  spreadBps: { label: "Spread", value: (t) => t.spreadBps, show: (t) => bps(t.spreadBps) },
+  premium: {
+    label: "DEX premium",
+    value: dexPremium,
+    show: (t) => (t.pool ? signedPct(dexPremium(t)) : noPool(t)),
+  },
+  multiplier: { label: "Shares per token", value: (t) => t.multiplier, show: (t) => t.multiplier.toFixed(4), roomy: true },
+} satisfies Record<string, Spec>;
 type Column = keyof typeof columns;
+const roomy = (key: Column) => ("roomy" in columns[key] ? "lg:hidden xl:table-cell" : "");
 const keys = Object.keys(columns) as Column[];
 
 /** The list, opened at the token named in the address. */
@@ -46,6 +67,7 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
   const [sort, setSort] = useState<Column>("shareVolume");
   const [up, setUp] = useState(false);
   const [onchainOnly, setOnchainOnly] = useState(false);
+  const [sector, setSector] = useState<Sector | "all">("all");
   const [symbol, setSymbol] = useState(initial);
   const detail = useRef<HTMLDivElement>(null);
 
@@ -53,9 +75,22 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
     const q = query.trim().toLowerCase();
     return tokens
       .filter((t) => !onchainOnly || t.hasFeed || t.pool)
+      .filter((t) => sector === "all" || sectorOf(t.symbol) === sector)
       .filter((t) => !q || t.symbol.toLowerCase().includes(q) || t.name.toLowerCase().includes(q) || t.exchange?.toLowerCase().startsWith(q))
-      .sort((a, b) => ((b[sort] ?? -1) - (a[sort] ?? -1)) * (up ? -1 : 1));
-  }, [tokens, query, sort, up, onchainOnly]);
+      .sort((a, b) => {
+        // A token with no figure for the column goes to the end either way.
+        const x = columns[sort].value(a);
+        const y = columns[sort].value(b);
+        if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+        return (y - x) * (up ? -1 : 1);
+      });
+  }, [tokens, query, sort, up, onchainOnly, sector]);
+
+  const counts = useMemo(() => {
+    const count = new Map<Sector, number>();
+    for (const t of tokens) count.set(sectorOf(t.symbol), (count.get(sectorOf(t.symbol)) ?? 0) + 1);
+    return count;
+  }, [tokens]);
 
   const token = tokens.find((t) => t.symbol === symbol) ?? tokens[0];
 
@@ -99,6 +134,20 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
             Has onchain price
           </Button>
           <select
+            id="token-sector"
+            aria-label="Sector"
+            value={sector}
+            onChange={(event) => setSector(event.target.value as Sector | "all")}
+            className="h-11 flex-1 border border-input bg-background px-2.5 md:flex-none"
+          >
+            <option value="all">All sectors</option>
+            {SECTORS.filter((name) => counts.get(name)).map((name) => (
+              <option key={name} value={name}>
+                {name} ({counts.get(name)})
+              </option>
+            ))}
+          </select>
+          <select
             id="token-sort"
             aria-label="Sort by"
             value={sort}
@@ -123,7 +172,7 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
                 <th
                   key={key}
                   aria-sort={sort === key ? (up ? "ascending" : "descending") : undefined}
-                  className={cn("num pt-5 pr-4 pl-3", key === sort ? "hl" : "hidden md:table-cell")}
+                  className={cn("num pt-5 pr-4 pl-3", key === sort ? "hl" : cn("hidden md:table-cell", roomy(key)))}
                 >
                   <button
                     type="button"
@@ -166,7 +215,7 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
                       key={key}
                       className={cn(
                         "num pr-4 pl-3",
-                        key === sort ? "hl" : "hidden text-muted-foreground md:table-cell",
+                        key === sort ? "hl" : cn("hidden text-muted-foreground md:table-cell", roomy(key)),
                         key !== sort && chosen && "bg-muted",
                       )}
                     >
@@ -187,6 +236,7 @@ function Desk({ tokens, initial }: { tokens: StockToken[]; initial: string }) {
               onClick={() => {
                 setQuery("");
                 setOnchainOnly(false);
+                setSector("all");
               }}
             >
               Show all {tokens.length}
@@ -299,6 +349,16 @@ function Detail({ token }: { token: StockToken }) {
             "none active"
           )}
         </Fact>
+        <Fact label="DEX premium">
+          {token.pool ? (
+            <>
+              {signedPct(dexPremium(token))}
+              <span className="block text-xs text-muted-foreground">pool price vs share × multiplier</span>
+            </>
+          ) : (
+            noPool(token)
+          )}
+        </Fact>
         <Fact label="One share">
           {usd(token.sharePrice)}
           {token.exchange && <span className="block text-xs text-muted-foreground">listed on {token.exchange}</span>}
@@ -326,6 +386,7 @@ function Detail({ token }: { token: StockToken }) {
           )}
         </Fact>
         <Fact label="Shares per token">{token.multiplier.toFixed(4)}</Fact>
+        <Fact label="Sector">{sectorOf(token.symbol)}</Fact>
         <Fact label="Contract">
           <a
             href={explorerToken(token.address)}
