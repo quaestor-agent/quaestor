@@ -5,7 +5,7 @@ export const site = {
   tagline: "Ask about Stock Tokens on Robinhood Chain",
   description:
     "Quaestor reads live Stock Token prices, onchain feeds and chain activity on Robinhood Chain, then answers your question using only those figures.",
-  /** The project's own token. Not launched: app/qua/page.tsx says where it stands. */
+  /** The project's own token. Its address is in lib/qua.ts, and the $QUA page says where it stands. */
   ticker: "$QUA",
   /** Linked from the footer and the menu. */
   xUrl: "https://x.com/quaestor_agent",

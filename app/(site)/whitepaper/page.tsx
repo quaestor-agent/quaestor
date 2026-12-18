@@ -193,8 +193,8 @@ const sections: Chapter[] = [
     title: "Status",
     body: (
       <p>
-        {site.name} is an independent project. It is not affiliated with or endorsed by Robinhood, Nasdaq, NYSE, any service it uses or any company whose stock is mentioned. Its own token, {site.ticker}, has not launched and no sale is open. Its
-        code has not been audited by an outside firm.
+        {site.name} is an independent project. It is not affiliated with or endorsed by Robinhood, Nasdaq, NYSE, any service it uses or any company whose stock is mentioned. Its own token, {site.ticker}, launched on Robinhood Chain on December 18, 2026. The
+        code of {site.name} has not been audited by an outside firm.
       </p>
     ),
   },
@@ -205,7 +205,7 @@ export default function WhitepaperPage() {
     <>
       <PageHead title="Whitepaper" art="columns">
         <p>What {site.name} reads, how it turns that into an answer, and what you have to trust along the way.</p>
-        <p className="mt-5 text-base text-muted-foreground">Version 1.3, December 18, 2026</p>
+        <p className="mt-5 text-base text-muted-foreground">Version 1.4, December 18, 2026</p>
       </PageHead>
 
       <Chapters chapters={sections} numbered />

@@ -38,8 +38,8 @@ const habits = [
     text: "No page, message or support account of ours will ever ask for it.",
   },
   {
-    title: `There is no ${site.ticker} to buy yet`,
-    text: "It has not launched and has no contract address. Anything sold under that name today is not from us.",
+    title: `Check the ${site.ticker} address`,
+    text: `The contract address is not shown on this site right now. Ask on our X account before you trust one, and compare every character.`,
   },
   {
     title: "Compare before you act",

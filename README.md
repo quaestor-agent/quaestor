@@ -46,7 +46,7 @@ Then open http://localhost:3000. Without a key everything works except the writt
 | `lib/data.ts` | Reads prices, supply, price feeds, dividends and chain activity |
 | `lib/reading.ts` | Picks the figures one question needs |
 | `lib/prompt.ts` | The rules the agent answers by |
-| `lib/qua.ts` | What holding $QUA opens up. Off until launch |
+| `lib/qua.ts` | What holding $QUA opens up. The address comes from `QUA_ADDRESS`. `on: false` turns the holder features off |
 | `components` | The interface and the moving art |
 | `worker.mjs` | Runs the API on Cloudflare, shares replies between visitors and counts questions |
 
@@ -66,7 +66,9 @@ The pages are plain files that stay open even when the API is busy. Only `/api/`
 
 ## Safety
 
-Quaestor never asks you to approve a token, send a transaction or share a seed phrase. Our token has not launched. The official address will only be posted on quaestor.live and on X.
+Quaestor never asks you to approve a token, send a transaction or share a seed phrase.
+
+Our token is $QUA on Robinhood Chain. Its contract address is not listed here right now. Ask on [X](https://x.com/quaestor_agent) before you trust an address sold as $QUA.
 
 ## Logos
 

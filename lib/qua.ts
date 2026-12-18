@@ -1,5 +1,5 @@
 /*
- * What holding $QUA opens up. Off until `on` is true and the address is known; then the wallet menu offers
+ * What holding $QUA opens up. The address is shown on the $QUA page. With `on` true as well, the wallet menu offers
  * a sign-in, the agent follows the levels below, and the pages that speak about signing say so.
  */
 
@@ -21,9 +21,10 @@ export const qua: {
   /** From the smallest balance to the largest. */
   levels: (Limits & { hold: number })[];
 } = {
-  on: false,
-  address: null,
-  // The balances are placeholders: they are decided once the supply is known.
+  on: true,
+  // Kept out of the repository and off the pages: QUA_ADDRESS in .env.
+  address: (process.env.QUA_ADDRESS as `0x${string}` | undefined) || null,
+  // About 0.01%, 0.05% and 0.2% of the supply.
   levels: [
     { hold: 100_000, questions: 20, tokens: 40, remembers: 16 },
     { hold: 500_000, questions: 35, tokens: 40, remembers: 16 },

@@ -9,28 +9,34 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: site.ticker,
-  description: `${site.ticker} is the planned token of ${site.name}: more questions, bigger questions, alerts and a morning brief. It has not launched.`,
+  description: `${site.ticker} is the native token of ${site.name} on Robinhood Chain. See what holding it opens up.`,
 };
 
 const uses = [
   {
     title: "More questions",
     text: "Everyone gets ten questions every ten minutes. Holders get more, and the limit grows with the balance.",
+    open: true,
     Art: QuestionsDrawing,
   },
   {
     title: "Bigger questions",
-    text: "Six Stock Tokens fit in one question today. Holders can put a whole portfolio into one.",
+    text: process.env.QUA_ON
+      ? `Six Stock Tokens fit in one question. Holders can put up to ${MOST.tokens} into one.`
+      : "Six Stock Tokens fit in one question today. Holders can put a whole portfolio into one.",
+    open: true,
     Art: RoomDrawing,
   },
   {
     title: "Alerts",
     text: "A message when a split is coming, a spread opens up or a price feed goes quiet, for the tokens you pick.",
+    open: false,
     Art: AlertDrawing,
   },
   {
     title: "A morning brief",
     text: "The Stock Tokens in your wallet, read before the US market opens and summed up in a few lines.",
+    open: false,
     Art: BriefDrawing,
   },
 ];
@@ -40,14 +46,18 @@ const compare: [what: string, today: string | boolean, holders: string | boolean
   ["Questions", "10 every 10 minutes", process.env.QUA_ON ? `Up to ${MOST.questions} every 10 minutes` : "More, by balance"],
   ["Stock Tokens in one question", "Up to 6", process.env.QUA_ON ? `Up to ${MOST.tokens}` : "A whole portfolio"],
   ["Earlier questions it remembers", "8", process.env.QUA_ON ? `${MOST.remembers}` : "More"],
-  ["Alerts", false, process.env.QUA_ON ? "Planned" : true],
-  ["Morning brief", false, process.env.QUA_ON ? "Planned" : true],
+  ["Alerts", false, "Planned"],
+  ["Morning brief", false, "Planned"],
 ];
 
 const status = [
-  ["Launch", "Not launched, no date set"],
-  ["Contract address", "None yet"],
-  ["Sale", "None open"],
+  ["Launch", "December 18, 2026 on Robinhood Chain"],
+  [
+    "Holder features",
+    process.env.QUA_ON
+      ? "More questions and bigger questions are open. Alerts and the morning brief are planned."
+      : "Not open yet. More questions and bigger questions come first, then alerts and the morning brief.",
+  ],
   ["What it is", "A pass for using the agent. It is not a share, follows no stock and pays nothing out."],
 ];
 
@@ -78,15 +88,9 @@ export default function TokenPage() {
               of {site.name}.
             </h1>
             <p className="mt-5 max-w-md text-lg leading-snug text-muted-foreground">
-              {site.ticker} opens up more of the agent. Keep it in your wallet for more questions, bigger ones, alerts
-              and a morning brief.
+              {site.ticker} is made to open up more of the agent: more questions, bigger ones, alerts and a morning
+              brief.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 font-mono text-[0.8125rem]">
-              <p className="rounded-full border bg-background px-5 py-2.5">
-                <span className="mr-2.5 text-muted-foreground">CA</span>Soon
-              </p>
-              <p className="text-xs text-muted-foreground">Coming to Robinhood Chain</p>
-            </div>
           </div>
           <CoinDrawing className="mx-auto w-full max-w-[36rem] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] max-lg:-mb-4" />
         </div>
@@ -94,12 +98,15 @@ export default function TokenPage() {
 
       <section className="border-b">
         <div className={`${wrap} py-20 lg:py-24`}>
-          <h2 className={heading}>What holding it will do</h2>
+          <h2 className={heading}>{process.env.QUA_ON ? "What holding it does" : "What holding it will do"}</h2>
           <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {uses.map(({ title, text, Art }) => (
+            {uses.map(({ title, text, open, Art }) => (
               <li key={title}>
                 <Art className="w-full max-w-[17rem]" />
-                <h3 className="mt-5 text-xl font-medium tracking-tight">{title}</h3>
+                {process.env.QUA_ON && (
+                  <p className="mt-5 font-mono text-xs text-muted-foreground">{open ? "Open now" : "Planned"}</p>
+                )}
+                <h3 className={`${process.env.QUA_ON ? "mt-2" : "mt-5"} text-xl font-medium tracking-tight`}>{title}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{text}</p>
               </li>
             ))}
@@ -115,11 +122,14 @@ export default function TokenPage() {
               Everything the site does today keeps working without {site.ticker}.{" "}
               {process.env.QUA_ON
                 ? "The right column is what holders get, and what is still planned says so."
-                : "The right column is the plan. It can still change, and the exact amounts come with the launch."}
+                : "The right column is the plan. It is not open yet and can still change. The exact amounts will be posted here first."}
             </p>
             <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground">
-              Holding is enough, with nothing to lock up. You sign one message to show the wallet is yours. That costs
-              nothing and moves nothing.
+              Holding is enough, with nothing to lock up.{" "}
+              {process.env.QUA_ON
+                ? "Connect your wallet, open its menu at the top right and choose Sign in. You sign one message to show the wallet is yours."
+                : "You sign one message to show the wallet is yours."}{" "}
+              That costs nothing and moves nothing.
             </p>
             {process.env.QUA_ON && (
               <dl className="mt-6 max-w-[44ch] border-b text-sm">
@@ -175,13 +185,13 @@ export default function TokenPage() {
         <div>
           <h2 className={heading}>Where it stands</h2>
           <p className="mt-4 max-w-[44ch] leading-relaxed text-muted-foreground">
-            The contract address will be posted on this page. Until it is here, anything sold as {site.ticker} is not
-            from us.
+            The contract address is not shown on this site right now. Ask on our X account before you trust an address
+            sold as {site.ticker}.
           </p>
         </div>
         <dl className="border-b">
-          {status.map(([what, now]) => (
-            <div key={what} className="grid grid-cols-1 gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[12rem_1fr]">
+          {status.map(([what, now], i) => (
+            <div key={i} className="grid grid-cols-1 gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[12rem_1fr]">
               <dt className="text-muted-foreground">{what}</dt>
               <dd className="leading-relaxed">{now}</dd>
             </div>
