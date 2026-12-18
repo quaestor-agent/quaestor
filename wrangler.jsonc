@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quaestor",
+  // Only this account. Wrangler on this computer is also signed in to another one.
+  "account_id": "53f17b7edc17c5014604cc2f20e639ca",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The pages. Only the API runs the Worker: files are free and without limit, also when the Worker is over its own.
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "quaestor" }],
+  // Questions to the agent, per visitor.
+  "durable_objects": { "bindings": [{ "name": "ASK_COUNTER", "class_name": "AskCounter" }, { "name": "STOCK", "class_name": "Stock" }, { "name": "MAKER", "class_name": "Maker" }] },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["AskCounter"] },
+    { "tag": "v2", "new_sqlite_classes": ["Stock"] },
+    { "tag": "v3", "new_sqlite_classes": ["Maker"] }
+  ],
+  // Keeps the figures ready.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // app/layout.tsx sends www on to the bare domain.
+  "routes": [
+    { "pattern": "quaestor.live", "custom_domain": true },
+    { "pattern": "www.quaestor.live", "custom_domain": true }
+  ],
+  // Keeps quaestor.askquaestor.workers.dev working too.
+  "workers_dev": true,
+  "version_metadata": { "binding": "VERSION" },
+  "observability": { "enabled": true }
+}

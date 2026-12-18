@@ -1,0 +1,10 @@
+{
+  // Only read while the API is built: OpenNext expects to hand out the pages itself and refuses the asset
+  // settings in wrangler.jsonc. There is no middleware for those to bypass.
+  "name": "quaestor",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "quaestor" }]
+}
