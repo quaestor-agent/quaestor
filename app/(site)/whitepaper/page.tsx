@@ -28,6 +28,19 @@ const sections: Chapter[] = [
     ),
   },
   {
+    id: "name",
+    title: "The name",
+    body: (
+      <>
+        <p>In ancient Rome a quaestor looked after the public treasury and kept its accounts.</p>
+        <p>
+          {site.name} takes on the same job for Stock Tokens. It reads the figures first, answers only from them and
+          shows where each one came from.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "problem",
     title: "The problem",
     body: (
@@ -192,7 +205,7 @@ export default function WhitepaperPage() {
     <>
       <PageHead title="Whitepaper" art="columns">
         <p>What {site.name} reads, how it turns that into an answer, and what you have to trust along the way.</p>
-        <p className="mt-5 text-base text-muted-foreground">Version 1.2, December 17, 2026</p>
+        <p className="mt-5 text-base text-muted-foreground">Version 1.3, December 18, 2026</p>
       </PageHead>
 
       <Chapters chapters={sections} numbered />
