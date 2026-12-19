@@ -44,6 +44,12 @@ const chapters: Chapter[] = [
           your balances.
           {process.env.QUA_ON && ` PublicNode, another node of the same chain, may receive it when the site reads your ${site.ticker}.`}
         </li>
+        {process.env.QUA_ON && (
+          <li>
+            <span className={strong}>Google, Mozilla, Microsoft or Apple</span>, whichever makes your browser, delivers
+            your alerts and brief if you turn them on. They cannot read what is in them.
+          </li>
+        )}
         <li>
           <span className={strong}>Cloudflare</span> hosts the site and sees your IP address, as with any website.
         </li>
@@ -60,7 +66,12 @@ const chapters: Chapter[] = [
       <ul className="list-disc space-y-2.5 pl-5">
         <li>Leave the wallet disconnected. Everything except questions about your own holdings still works.</li>
         <li>Keep names, passwords and other private details out of your questions.</li>
-        <li>Reload the page to clear the conversation and the wallet address from your tab.</li>
+        <li>
+          {process.env.QUA_ON
+            ? "Reload the page to clear the conversation. Disconnect the wallet to clear its address and your sign-in."
+            : "Reload the page to clear the conversation and the wallet address from your tab."}
+        </li>
+        {process.env.QUA_ON && <li>Delete your alerts and brief at the bottom of the Alerts and brief page.</li>}
       </ul>
     ),
   },

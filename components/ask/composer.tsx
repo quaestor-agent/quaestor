@@ -1,26 +1,15 @@
 "use client";
 
 import { ArrowUp, Plus, Square, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAsk } from "@/components/ask/ask-provider";
+import { TokenPicker } from "@/components/token-picker";
 import { Button } from "@/components/ui/button";
-import {
-  CommandDialog,
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command";
-import { usd } from "@/lib/format";
-import { get } from "@/lib/get";
-import type { StockToken } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function Composer({ id, autoFocus, className }: { id: string; autoFocus?: boolean; className?: string }) {
-  const { send, stop, busy, attached, detach } = useAsk();
+  const { send, stop, busy, attached, attach, detach } = useAsk();
   const [text, setText] = useState("");
   const [picking, setPicking] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -95,75 +84,12 @@ export function Composer({ id, autoFocus, className }: { id: string; autoFocus?:
       <TokenPicker
         open={picking}
         onOpenChange={setPicking}
-        onPicked={() => requestAnimationFrame(() => input.current?.focus())}
+        description="The agent reads the tokens you add before it answers."
+        onPick={(symbol) => {
+          attach(symbol);
+          requestAnimationFrame(() => input.current?.focus());
+        }}
       />
     </form>
-  );
-}
-
-function TokenPicker({
-  open,
-  onOpenChange,
-  onPicked,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onPicked: () => void;
-}) {
-  const { attach } = useAsk();
-  const [tokens, setTokens] = useState<StockToken[] | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (!open || tokens) return;
-    const controller = new AbortController();
-    get<StockToken[]>("/api/tokens", controller.signal)
-      .then((list) => {
-        setTokens(list);
-        setFailed(false);
-      })
-      .catch(() => !controller.signal.aborted && setFailed(true));
-    return () => controller.abort();
-  }, [open, tokens]);
-
-  return (
-    <CommandDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Add a Stock Token"
-      description="The agent reads the tokens you add before it answers."
-    >
-      <Command>
-        <CommandInput placeholder="Search by ticker or company" />
-        <CommandList>
-          <CommandEmpty>
-            {failed
-              ? "The token list did not arrive. Close this and open it again."
-              : tokens
-                ? "No Stock Token matches that."
-                : "Reading the list…"}
-          </CommandEmpty>
-          {tokens && (
-            <CommandGroup heading={`${tokens.length} Stock Tokens`}>
-              {tokens.map((token) => (
-                <CommandItem
-                  key={token.symbol}
-                  value={`${token.symbol} ${token.name}`}
-                  onSelect={() => {
-                    attach(token.symbol);
-                    onOpenChange(false);
-                    onPicked();
-                  }}
-                >
-                  <span className="w-14 font-medium">{token.symbol}</span>
-                  <span className="truncate text-muted-foreground">{token.name}</span>
-                  <span className="ml-auto font-mono text-xs">{usd(token.tokenPrice)}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
-        </CommandList>
-      </Command>
-    </CommandDialog>
   );
 }

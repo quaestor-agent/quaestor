@@ -19,6 +19,7 @@ const abilities: [what: string, without: boolean, connected: boolean][] = [
   process.env.QUA_ON
     ? [`Ask you to sign one message, to use your ${site.ticker}`, false, true]
     : ["Ask for a signature", false, false],
+  ...(process.env.QUA_ON ? [["Show messages from your browser, once you turn them on", false, true] as [string, boolean, boolean]] : []),
   ["Move, approve or trade anything you own", false, false],
   ["See your seed phrase or private key", false, false],
 ];
@@ -27,7 +28,7 @@ const habits = [
   process.env.QUA_ON
     ? {
         title: "Read before you sign",
-        text: `${site.name} asks for one signature only: a sign-in message that names quaestor.live and says it moves nothing. It never asks you to approve a token or send a transaction. Reject anything else.`,
+        text: `${site.name} asks for one signature only: a sign-in message that names quaestor.live and says it moves nothing. It never asks you to approve a token or send a transaction, and neither does a message it sends you. Reject anything else.`,
       }
     : {
         title: "Reject any signature request",

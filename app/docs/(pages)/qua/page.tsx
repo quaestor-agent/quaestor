@@ -25,12 +25,11 @@ export default function Page() {
             question.
           </li>
           <li>
-            <span className={docStrong}>Alerts.</span> {process.env.QUA_ON && "Planned. "}A message when a split is coming or a
-            spread opens up.
+            <span className={docStrong}>Alerts.</span> A message when a dividend or split is due, a spread opens up or a
+            price feed goes quiet.
           </li>
           <li>
-            <span className={docStrong}>A morning brief.</span> {process.env.QUA_ON && "Planned. "}Your Stock Tokens summed up before the
-            US market opens.
+            <span className={docStrong}>A morning brief.</span> Your Stock Tokens summed up before the US market opens.
           </li>
         </ul>
         <p>
@@ -59,14 +58,50 @@ export default function Page() {
               </li>
             ))}
           </ul>
-          <p>The questions are counted per wallet, however many browsers it signs in from.</p>
+          <p>The questions are counted per wallet, however many browsers it signs in from. Alerts and the brief are the same on every level.</p>
+        </DocSection>
+      )}
+      {process.env.QUA_ON && (
+        <DocSection id="alerts" title="Alerts and the brief">
+          <p>
+            Open{" "}
+            <Link href="/alerts" className={docLink}>
+              Alerts and brief
+            </Link>{" "}
+            from the wallet menu. Turn messages on in your browser, then pick up to {MOST.tokens} Stock Tokens.
+          </p>
+          <ul className="list-disc space-y-2 pl-6">
+            <li>
+              <span className={docStrong}>Dividends and splits.</span> From 9:00 AM ET the day before one is due.
+            </li>
+            <li>
+              <span className={docStrong}>A spread opens up.</span> In market hours, when a spread is at least 0.25% and
+              three times its usual size, twice in a row. Once a day per token.
+            </li>
+            <li>
+              <span className={docStrong}>A price feed goes quiet.</span> In market hours, when the onchain feed is two
+              hours old and at least 1% away from the market quote. Once a day per token.
+            </li>
+            <li>
+              <span className={docStrong}>The morning brief.</span> Every trading day between 9:00 and 9:30 AM ET. It
+              covers the Stock Tokens in your wallet, or the ones you picked when it holds none.
+            </li>
+          </ul>
+          <p>
+            The site looks every five minutes. The messages are worked out from the figures, and no AI writes them. They
+            work in Chrome, Edge and Firefox on a computer, also while the site is closed. The browser itself has to be
+            running. Everything that was sent is listed on the page too.
+          </p>
+          <Note title="A real message never asks for anything">
+            It opens quaestor.live and nothing else. It never asks you to sign, approve or send.
+          </Note>
         </DocSection>
       )}
       <DocSection id="status" title="Status">
         <p>
           {site.ticker} launched on Robinhood Chain on December 18, 2026.{" "}
           {process.env.QUA_ON
-            ? "More questions and bigger questions are open to holders. Alerts and the morning brief are planned."
+            ? "All four features are open to holders."
             : "What holding it does is not open yet, and the plan can still change. More questions and bigger questions come first."}
         </p>
         <Note title="Contract address">

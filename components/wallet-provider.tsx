@@ -45,6 +45,9 @@ const CHAIN_ID = `0x${robinhoodChain.id.toString(16)}`;
 const KEPT = "quaestor pass";
 type Kept = { account: string; until: number; pass: Pass };
 
+/** Some wallets only show up after the page did, and say so with this. */
+const ARRIVED = "ethereum#initialized";
+
 function keptPass(account: string): Pass | null {
   try {
     const kept = JSON.parse(localStorage.getItem(KEPT) ?? "null") as Kept | null;
@@ -114,6 +117,24 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [address, enter]);
+
+  // Whoever signed in and did not disconnect is still connected after a reload. A wallet answers this
+  // without opening a window, and only with accounts its owner already shared with the site.
+  useEffect(() => {
+    if (!process.env.QUA_ON) return;
+    let over = false;
+    const back = async () => {
+      const accounts = await window.ethereum?.request({ method: "eth_accounts" }).catch(() => null);
+      const account = (accounts as `0x${string}`[] | null | undefined)?.[0];
+      if (!over && account && keptPass(account)) choose(account);
+    };
+    void back();
+    window.addEventListener(ARRIVED, back, { once: true });
+    return () => {
+      over = true;
+      window.removeEventListener(ARRIVED, back);
+    };
+  }, [choose]);
 
   useEffect(() => {
     const provider = window.ethereum;

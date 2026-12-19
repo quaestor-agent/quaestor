@@ -47,8 +47,10 @@ Then open http://localhost:3000. Without a key everything works except the writt
 | `lib/reading.ts` | Picks the figures one question needs |
 | `lib/prompt.ts` | The rules the agent answers by |
 | `lib/qua.ts` | What holding $QUA opens up. The address comes from `QUA_ADDRESS`. `on: false` turns the holder features off |
+| `lib/watch-round.ts` | Decides every five minutes what a holder is told, and makes the morning brief |
+| `lib/push.ts` | Seals the messages and hands them to the browser's own service |
 | `components` | The interface and the moving art |
-| `worker.mjs` | Runs the API on Cloudflare, shares replies between visitors and counts questions |
+| `worker.mjs` | Runs the API on Cloudflare, shares replies between visitors, counts questions and keeps the alerts |
 
 ## Data API
 

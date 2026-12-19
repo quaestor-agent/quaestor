@@ -110,10 +110,10 @@ export const docGroups: { title: string; pages: DocInfo[] }[] = [
         href: "/docs/qua",
         title: "Overview",
         text: `What holding ${site.ticker} opens up, and where it stands.`,
-        keywords: ["token", "qua", "holders", "utility"],
+        keywords: ["token", "qua", "holders", "utility", "alerts", "brief", "notifications"],
         sections: [
           { id: "utility", title: process.env.QUA_ON ? "What holding it does" : "What holding it will do" },
-          ...(process.env.QUA_ON ? [{ id: "use", title: "How to use it" }] : []),
+          ...(process.env.QUA_ON ? [{ id: "use", title: "How to use it" }, { id: "alerts", title: "Alerts and the brief" }] : []),
           { id: "status", title: "Status" },
         ],
       },

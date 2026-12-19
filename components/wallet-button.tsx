@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, LogOut, PenLine } from "lucide-react";
+import { Bell, ChevronDown, LogOut, PenLine } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -91,6 +92,13 @@ function Membership() {
             ? `${site.ticker} opens up more from ${num(qua.levels[0].hold)}.`
             : `${limits.questions} questions every ten minutes, up to ${limits.tokens} Stock Tokens in each.`}
         </p>
+      )}
+      {holder !== null && typeof holder === "object" && holder.level !== null && (
+        <DropdownMenuItem asChild>
+          <Link href="/alerts">
+            <Bell /> Alerts and brief
+          </Link>
+        </DropdownMenuItem>
       )}
     </>
   );

@@ -3,6 +3,7 @@
 import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 
 import site from "./.open-next/worker.js";
+import { WatchBook } from "./lib/watch-book";
 
 export * from "./.open-next/worker.js";
 
@@ -130,7 +131,7 @@ export default {
     });
   },
 
-  /** Every five minutes: makes the main replies anew, and with them the readings behind them. */
+  /** Every five minutes: makes the main replies anew, and with them the readings behind them. Then the alerts. */
   async scheduled(_event, env) {
     for (const path of MAIN) {
       try {
@@ -139,6 +140,14 @@ export default {
       } catch (error) {
         console.error("not warmed:", error.message, path);
       }
+    }
+    try {
+      const key = await env.WATCH.get(env.WATCH.idFromName("watch")).call("roundKey", []);
+      const round = new Request("https://quaestor.live/api/watch/round", { method: "POST", headers: { "x-round-key": key } });
+      const done = await maker(env, "/api/watch/round").fetch(round);
+      console.log("round", done.status, await done.text());
+    } catch (error) {
+      console.error("no round:", error.message);
     }
   },
 };
@@ -206,6 +215,15 @@ export class Stock extends DurableObject {
     }
     const kept = await this.ctx.storage.get(name);
     if (!kept || kept.made < value.made) await this.ctx.storage.put(name, value);
+  }
+}
+
+/** What holders want to be told, and what they were told (lib/watch-book.ts). There is one. */
+export class Watch extends DurableObject {
+  book = new WatchBook(this.ctx.storage);
+
+  call(method, args) {
+    return this.book[method](...args);
   }
 }
 

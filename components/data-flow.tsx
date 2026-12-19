@@ -1,5 +1,6 @@
 import { MOST, PASS_DAYS } from "@/lib/qua";
 import { site } from "@/lib/site";
+import { KEPT_DAYS } from "@/lib/watch";
 
 const data = [
   {
@@ -10,7 +11,9 @@ const data = [
   {
     what: "Your wallet address",
     where: "This site’s server and the Robinhood Chain RPC, to read your balances. It is not passed to the AI model.",
-    kept: "In your open tab, until you disconnect or reload.",
+    kept: process.env.QUA_ON
+      ? "In your open tab, until you disconnect or reload. Once you signed in, the tab asks your wallet for it again."
+      : "In your open tab, until you disconnect or reload.",
   },
   ...(process.env.QUA_ON
     ? [
@@ -18,6 +21,11 @@ const data = [
           what: "Your sign-in",
           where: `This site’s server, with each question, to check that the wallet is yours and read its ${site.ticker}. It is not passed to the AI model.`,
           kept: `In your browser for ${PASS_DAYS} days, or until you disconnect. The site saves only the times of your last questions, in a counter that empties itself.`,
+        },
+        {
+          what: "Your alerts and brief",
+          where: "This site’s server, and the message service of your browser’s maker, which carries the messages sealed. None of it is passed to the AI model.",
+          kept: `Only if you set them up: your wallet address, the tokens you picked, the address your browser gave for messages and the last 20 messages. Until you delete them, or ${KEPT_DAYS} days after you last opened the page.`,
         },
       ]
     : []),

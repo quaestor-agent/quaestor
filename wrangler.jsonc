@@ -15,13 +15,14 @@
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "quaestor" }],
   // Questions to the agent, per visitor.
-  "durable_objects": { "bindings": [{ "name": "ASK_COUNTER", "class_name": "AskCounter" }, { "name": "STOCK", "class_name": "Stock" }, { "name": "MAKER", "class_name": "Maker" }] },
+  "durable_objects": { "bindings": [{ "name": "ASK_COUNTER", "class_name": "AskCounter" }, { "name": "STOCK", "class_name": "Stock" }, { "name": "MAKER", "class_name": "Maker" }, { "name": "WATCH", "class_name": "Watch" }] },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["AskCounter"] },
     { "tag": "v2", "new_sqlite_classes": ["Stock"] },
-    { "tag": "v3", "new_sqlite_classes": ["Maker"] }
+    { "tag": "v3", "new_sqlite_classes": ["Maker"] },
+    { "tag": "v4", "new_sqlite_classes": ["Watch"] }
   ],
-  // Keeps the figures ready.
+  // Keeps the figures ready, and looks whether a holder has to be told something.
   "triggers": { "crons": ["*/5 * * * *"] },
   // app/layout.tsx sends www on to the bare domain.
   "routes": [

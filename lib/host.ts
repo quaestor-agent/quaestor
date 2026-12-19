@@ -12,6 +12,11 @@ declare global {
         write(name: string, value: { value: unknown; made: number }): Promise<void>;
       };
     };
+    /** Watch in worker.mjs: a WatchBook behind one method. */
+    WATCH?: {
+      idFromName(name: string): object;
+      get(id: object): { call(method: string, args: unknown[]): Promise<unknown> };
+    };
     /** AskCounter in worker.mjs. */
     ASK_COUNTER?: {
       idFromName(name: string): object;
