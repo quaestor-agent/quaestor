@@ -15,7 +15,7 @@ const text = localFont({ src: "./fonts/red-hat-display.woff2", variable: "--font
 const code = localFont({ src: "./fonts/jetbrains-mono.woff2", variable: "--font-code", weight: "100 800" });
 
 /** What a link to the site shows on X and in chats. */
-const preview = { url: "/og.png", width: 1200, height: 630, alt: `${site.name} — ${site.tagline}` };
+const preview = { url: "/og.png?v=base", width: 1200, height: 630, alt: `${site.name} — ${site.tagline}` };
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
