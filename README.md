@@ -44,7 +44,7 @@ The read endpoints need no key. `{symbol}` takes `NVDAc`, `nvdac` or `NVDA` alik
 
 ## Run it
 
-Requires Node 22.
+Requires Node 24.
 
 ```sh
 npm ci
