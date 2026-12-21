@@ -1,0 +1,20 @@
+name: Something is wrong
+description: A wrong figure, a broken page or an answer that is off
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or endpoint
+      placeholder: https://quaestor.live/tokens?t=NVDAc
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When, with time zone
