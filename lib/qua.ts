@@ -23,7 +23,7 @@ export const qua: {
 } = {
   on: true,
   // Without an address the holder features stay off: the pages say they open at launch.
-  // Kept out of the repository and off the pages: QUA_ADDRESS in .env.
+  // Kept out of the repository: QUA_ADDRESS in .env. The $QUA page and its docs show it.
   address: (process.env.QUA_ADDRESS as `0x${string}` | undefined) || null,
   // About 0.01%, 0.05% and 0.2% of the supply.
   levels: [

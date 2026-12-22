@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DocPage, DocSection, docLink, docStrong, Note } from "@/components/docs/doc-page";
+import { QuaAddress } from "@/components/qua-address";
 import { num } from "@/lib/format";
 import { MOST, PASS_DAYS, qua } from "@/lib/qua";
 import { site } from "@/lib/site";
@@ -105,6 +106,7 @@ export default function Page() {
             : "All four features are built and open the moment it launches."}
         </p>
         <Note title="Contract address">
+          {process.env.QUA_ADDRESS && <QuaAddress address={process.env.QUA_ADDRESS} className="mb-3" />}
           It will only be posted on our X account, this site and GitHub. Trust no other address sold as{" "}
           {site.ticker}.
         </Note>
