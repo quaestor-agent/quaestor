@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { AlertDrawing, BriefDrawing, CoinDrawing, QuestionsDrawing, RoomDrawing } from "@/components/iso";
 import { Mark } from "@/components/mark";
-import { QuaAddress } from "@/components/qua-address";
 import { num } from "@/lib/format";
 import { MOST, qua } from "@/lib/qua";
 import { site } from "@/lib/site";
@@ -89,12 +88,6 @@ export default function TokenPage() {
               {site.ticker} is made to open up more of the agent: more questions, bigger ones, alerts and a morning
               brief.
             </p>
-            {process.env.QUA_ADDRESS && (
-              <div className="mt-8 border-t pt-5">
-                <p className="font-mono text-xs text-muted-foreground">Contract address on Base</p>
-                <QuaAddress address={process.env.QUA_ADDRESS} className="mt-2" />
-              </div>
-            )}
           </div>
           <CoinDrawing className="mx-auto w-full max-w-[36rem] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] max-lg:-mb-4" />
         </div>
@@ -209,14 +202,6 @@ export default function TokenPage() {
               <dd className="leading-relaxed">{now}</dd>
             </div>
           ))}
-          {process.env.QUA_ADDRESS && (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-1 border-t py-5 sm:grid-cols-[12rem_1fr]">
-              <dt className="text-muted-foreground">Contract address</dt>
-              <dd>
-                <QuaAddress address={process.env.QUA_ADDRESS} />
-              </dd>
-            </div>
-          )}
         </dl>
       </section>
     </>

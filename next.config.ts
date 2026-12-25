@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
   ...(part === "pages" && { output: "export", pageExtensions: ["tsx"] }),
   ...(part === "api" && { pageExtensions: ["ts"] }),
   // Written into the code while it is built: what belongs to $QUA is left out of it until that is on.
-  // Once it is, the pages show the address too.
-  env: { QUA_ON: qua.on && qua.address ? "yes" : "", QUA_ADDRESS: (qua.on && qua.address) || "" },
+  // Only the API needs the address, so the pages are built without it.
+  env: { QUA_ON: qua.on && qua.address ? "yes" : "", ...(part === "api" && { QUA_ADDRESS: qua.address ?? "" }) },
   // Each part sees only half of the routes. `npx tsc --noEmit` checks the whole.
   typescript: { ignoreBuildErrors: part !== undefined },
   turbopack: {
